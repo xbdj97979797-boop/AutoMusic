@@ -10,9 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -q ./AutoMusicAndroid_Project.zip
+        run: unzip -q ./*.zip
       - name: Apply app name
-        run: grep -rl "自动音乐" AutoMusicAndroid/app/src | xargs sed -i "s|自动音乐|$APP_NAME|g"
+        run: grep -rl "Telegram" AutoMusicAndroid/app/src | xargs sed -i "s|Telegram|$APP_NAME|g"
       - name: Apply custom icon
         run: |
           ICON=$(ls icon.* 2>/dev/null | head -n1)
