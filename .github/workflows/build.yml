@@ -2,13 +2,28 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+env:
+  APP_NAME: Telegram
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -q ./*.zip
+        run: unzip -q ./AutoMusicAndroid_Project.zip
+      - name: Apply app name
+        run: grep -rl "自动音乐" AutoMusicAndroid/app/src | xargs sed -i "s|自动音乐|$APP_NAME|g"
+      - name: Apply custom icon
+        run: |
+          ICON=$(ls icon.* 2>/dev/null | head -n1)
+          if [ -n "$ICON" ]; then
+            which convert || sudo apt-get install -y imagemagick
+            for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+              mkdir -p AutoMusicAndroid/app/src/main/res/mipmap-$d
+              convert "$ICON" -resize 192x192^ -gravity center -extent 192x192 AutoMusicAndroid/app/src/main/res/mipmap-$d/ic_launcher.png
+            done
+            sed -i 's|android:allowBackup="false"|android:allowBackup="false"\n        android:icon="@mipmap/ic_launcher"|' AutoMusicAndroid/app/src/main/AndroidManifest.xml
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
